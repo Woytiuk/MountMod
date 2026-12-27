@@ -1,0 +1,12 @@
+{
+  "required": true,
+  "package": "com.example.mountmod.mixin",
+  "compatibilityLevel": "JAVA_25",
+  "mixins": [
+    "CraftingMenuInvoker",
+    "ServerPlayerMixin"
+  ],
+  "injectors": {
+    "defaultRequire": 1
+  }
+}
