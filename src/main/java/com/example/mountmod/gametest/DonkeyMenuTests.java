@@ -1,6 +1,7 @@
 package com.example.mountmod.gametest;
 
 import java.util.LinkedHashMap;
+import java.util.List;
 import java.util.Map;
 import java.util.function.Consumer;
 
@@ -13,6 +14,8 @@ import net.minecraft.gametest.framework.FunctionGameTestInstance;
 import net.minecraft.gametest.framework.GameTestHelper;
 import net.minecraft.gametest.framework.TestData;
 import net.minecraft.gametest.framework.TestEnvironmentDefinition;
+import net.minecraft.network.protocol.game.ServerboundPlayerCommandPacket;
+import net.minecraft.network.protocol.game.ServerboundPlayerLoadedPacket;
 import net.minecraft.resources.Identifier;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.server.level.ServerPlayer;
@@ -50,6 +53,7 @@ final class DonkeyMenuTests {
 
     static {
         TESTS.put("only_donkeys_and_mules_use_the_new_menu", DonkeyMenuTests::onlyDonkeysAndMules);
+        TESTS.put("opens_while_riding", DonkeyMenuTests::opensWhileRiding);
         TESTS.put("shift_click_equips", DonkeyMenuTests::shiftClickEquips);
         TESTS.put("shift_click_moves_to_and_from_chest", DonkeyMenuTests::shiftClickChest);
         TESTS.put("shift_click_without_chest", DonkeyMenuTests::shiftClickWithoutChest);
@@ -90,6 +94,32 @@ final class DonkeyMenuTests {
             helper.assertTrue(player.containerMenu instanceof HorseInventoryMenu, "llama should keep the vanilla menu");
             openInventory(helper, player, EntityTypes.CAMEL, false);
             helper.assertTrue(player.containerMenu instanceof HorseInventoryMenu, "camel should keep the vanilla menu");
+        });
+    }
+
+    private static void opensWhileRiding(GameTestHelper helper) {
+        withPlayer(helper, player -> {
+            player.connection.handleAcceptPlayerLoad(new ServerboundPlayerLoadedPacket());
+            for (EntityType<? extends AbstractHorse> type : List.of(EntityTypes.DONKEY, EntityTypes.MULE)) {
+                AbstractHorse mount = spawnMount(helper, type, true);
+                helper.assertTrue(player.startRiding(mount), "player should be riding");
+                // What the client sends when the inventory key is pressed on a mount.
+                player.connection.handlePlayerCommand(new ServerboundPlayerCommandPacket(player, ServerboundPlayerCommandPacket.Action.OPEN_INVENTORY));
+                helper.assertTrue(player.containerMenu instanceof DonkeyMenu, "riding should open the new menu");
+                DonkeyMenu menu = (DonkeyMenu) player.containerMenu;
+                helper.assertTrue(menu.mount == mount, "menu should belong to the ridden mount");
+                helper.assertTrue(menu.stillValid(player), "menu should stay open while riding");
+
+                set(menu, INV, Items.DIRT, 64);
+                shiftClick(menu, player, INV);
+                expect(helper, menu, CHEST, Items.DIRT, 64);
+                set(menu, GRID, Items.OAK_LOG, 3);
+                player.closeContainer();
+                helper.assertValueEqual(player.getInventory().countItem(Items.OAK_LOG), 3, "logs");
+                helper.assertTrue(player.getVehicle() == mount, "closing the menu should not dismount");
+                player.getInventory().clearContent();
+                player.stopRiding();
+            }
         });
     }
 
@@ -278,6 +308,10 @@ final class DonkeyMenuTests {
     }
 
     private static void openInventory(GameTestHelper helper, ServerPlayer player, EntityType<? extends AbstractHorse> type, boolean chest) {
+        spawnMount(helper, type, chest).openCustomInventoryScreen(player);
+    }
+
+    private static AbstractHorse spawnMount(GameTestHelper helper, EntityType<? extends AbstractHorse> type, boolean chest) {
         AbstractHorse mount = helper.spawn(type, Vec3.ZERO);
         mount.setNoAi(true);
         mount.setTamed(true);
@@ -285,7 +319,7 @@ final class DonkeyMenuTests {
             mount.getSlot(499).set(new ItemStack(Items.CHEST));
             helper.assertTrue(((AbstractChestedHorse) mount).hasChest(), "mount should have a chest");
         }
-        mount.openCustomInventoryScreen(player);
+        return mount;
     }
 
     private static void shiftClick(DonkeyMenu menu, ServerPlayer player, int slot) {
