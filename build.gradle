@@ -149,6 +149,11 @@ tasks.withType(ProcessResources).configureEach {
     }
 }
 
+// Game tests run from the source set only.
+tasks.named('jar', Jar).configure {
+    exclude 'com/example/mountmod/gametest/**'
+}
+
 // Example configuration to allow publishing using the maven-publish plugin
 publishing {
     publications {
