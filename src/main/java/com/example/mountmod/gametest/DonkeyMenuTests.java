@@ -63,6 +63,7 @@ final class DonkeyMenuTests {
         TESTS.put("closing_returns_grid_and_cursor", DonkeyMenuTests::closingReturnsItems);
         TESTS.put("closing_with_full_inventory_drops_grid", DonkeyMenuTests::closingWhenFull);
         TESTS.put("losing_the_chest_closes_the_menu", DonkeyMenuTests::losingChest);
+        TESTS.putAll(MountEnchantmentTests.TESTS);
     }
 
     @SubscribeEvent
@@ -293,7 +294,7 @@ final class DonkeyMenuTests {
         });
     }
 
-    private static void withPlayer(GameTestHelper helper, Consumer<ServerPlayer> test) {
+    static void withPlayer(GameTestHelper helper, Consumer<ServerPlayer> test) {
         ServerPlayer player = helper.makeMockServerPlayerInLevel();
         try {
             NetworkRegistry.configureMockConnection(player.connection.getConnection());
