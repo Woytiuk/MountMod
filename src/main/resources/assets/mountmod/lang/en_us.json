@@ -1,5 +1,10 @@
 {
   "enchantment.mountmod.speed": "Speed",
   "enchantment.mountmod.jump": "Jump",
-  "enchantment.mountmod.night_vision": "Night Vision"
+  "enchantment.mountmod.night_vision": "Night Vision",
+  "enchantment.mountmod.fire_breath": "Fire Breath",
+  "enchantment.mountmod.frost_breath": "Frost Breath",
+  "entity.mountmod.breath_ball": "Ghast Breath",
+  "item.mountmod.winged_harness": "Elytra Wings",
+  "key.mountmod.breath": "Happy Ghast Breath"
 }

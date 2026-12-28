@@ -43,6 +43,7 @@ final class MountEnchantmentTests {
         for (Item item : new Item[] {Items.COPPER_NAUTILUS_ARMOR, Items.IRON_NAUTILUS_ARMOR, Items.GOLDEN_NAUTILUS_ARMOR, Items.DIAMOND_NAUTILUS_ARMOR, Items.NETHERITE_NAUTILUS_ARMOR}) {
             expectOffers(helper, item, protection, "mountmod:speed", "mountmod:night_vision");
         }
+        Items.HARNESS.forEach(item -> expectOffers(helper, item, Set.of(), "mountmod:fire_breath", "mountmod:frost_breath"));
         helper.assertTrue(offers(helper, Items.DIAMOND_CHESTPLATE).stream().noneMatch(id -> id.startsWith("mountmod:")), "player armor should not get mount enchantments");
         helper.succeed();
     }
@@ -121,18 +122,18 @@ final class MountEnchantmentTests {
         });
     }
 
-    private static Holder<Enchantment> enchantment(GameTestHelper helper, String id) {
+    static Holder<Enchantment> enchantment(GameTestHelper helper, String id) {
         return helper.getLevel().registryAccess().getOrThrow(ResourceKey.create(Registries.ENCHANTMENT, Identifier.parse(id)));
     }
 
-    private static ItemStack enchanted(GameTestHelper helper, Item item, String id, int level) {
+    static ItemStack enchanted(GameTestHelper helper, Item item, String id, int level) {
         ItemStack stack = new ItemStack(item);
         stack.enchant(enchantment(helper, id), level);
         return stack;
     }
 
     /** Attribute changes from equipment are applied on the next tick. */
-    private static void wear(LivingEntity mount, ItemStack armor) {
+    static void wear(LivingEntity mount, ItemStack armor) {
         mount.setItemSlot(EquipmentSlot.BODY, armor);
         mount.tick();
     }
