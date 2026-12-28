@@ -1,0 +1,27 @@
+{
+  "type": "minecraft:crafting_transmute",
+  "category": "equipment",
+  "input": "#minecraft:harnesses",
+  "material": "minecraft:elytra",
+  "result": {
+    "components": {
+      "mountmod:winged": {},
+      "minecraft:attribute_modifiers": [
+        {
+          "type": "minecraft:flying_speed",
+          "id": "mountmod:winged_harness",
+          "amount": 0.4,
+          "operation": "add_multiplied_base",
+          "slot": "body"
+        }
+      ],
+      "minecraft:lore": [
+        {
+          "translate": "item.mountmod.winged_harness",
+          "color": "gray",
+          "italic": false
+        }
+      ]
+    }
+  }
+}

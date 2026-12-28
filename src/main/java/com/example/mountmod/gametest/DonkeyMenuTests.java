@@ -64,6 +64,7 @@ final class DonkeyMenuTests {
         TESTS.put("closing_with_full_inventory_drops_grid", DonkeyMenuTests::closingWhenFull);
         TESTS.put("losing_the_chest_closes_the_menu", DonkeyMenuTests::losingChest);
         TESTS.putAll(MountEnchantmentTests.TESTS);
+        TESTS.putAll(HappyGhastTests.TESTS);
     }
 
     @SubscribeEvent

@@ -2,6 +2,8 @@
   "values": [
     "mountmod:speed",
     "mountmod:jump",
-    "mountmod:night_vision"
+    "mountmod:night_vision",
+    "mountmod:fire_breath",
+    "mountmod:frost_breath"
   ]
 }
